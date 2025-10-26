@@ -1,8 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import BullishStrengthBadge from "./BullishStrengthBadge";
 import VolumeAlert from "./VolumeAlert";
-import { Star, TrendingUp } from "lucide-react";
+import { Star, TrendingUp, Calendar } from "lucide-react";
 import { useState } from "react";
 
 type BullishStrength = "Strong Buy" | "Moderate Buy" | "Weak Buy" | "Neutral";
@@ -17,6 +18,8 @@ interface StockCardProps {
   avgVolume: number;
   bullishStrength: BullishStrength;
   bullishScore: number;
+  earningsDate?: string;
+  expectedBeat?: boolean;
   onViewDetails?: () => void;
 }
 
@@ -30,6 +33,8 @@ export default function StockCard({
   avgVolume,
   bullishStrength,
   bullishScore,
+  earningsDate,
+  expectedBeat,
   onViewDetails
 }: StockCardProps) {
   const [isWatchlisted, setIsWatchlisted] = useState(false);
@@ -49,6 +54,19 @@ export default function StockCard({
             <BullishStrengthBadge strength={bullishStrength} score={bullishScore} />
           </div>
           <div className="text-sm text-muted-foreground truncate">{companyName}</div>
+          {earningsDate && (
+            <div className="flex items-center gap-2 mt-2">
+              <Badge variant={expectedBeat ? "default" : "secondary"} className="gap-1 text-xs">
+                <Calendar className="w-3 h-3" />
+                <span>Earnings: {earningsDate}</span>
+              </Badge>
+              {expectedBeat !== undefined && (
+                <Badge variant="outline" className="text-xs">
+                  {expectedBeat ? "Expected Beat" : "Expected Meet"}
+                </Badge>
+              )}
+            </div>
+          )}
         </div>
         <Button
           variant="ghost"
