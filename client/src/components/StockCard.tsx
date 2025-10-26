@@ -2,11 +2,14 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import BullishStrengthBadge from "./BullishStrengthBadge";
+import BearishStrengthBadge from "./BearishStrengthBadge";
 import VolumeAlert from "./VolumeAlert";
+import OptionsVolumeIndicator from "./OptionsVolumeIndicator";
 import { Star, TrendingUp, Calendar } from "lucide-react";
 import { useState } from "react";
 
 type BullishStrength = "Strong Buy" | "Moderate Buy" | "Weak Buy" | "Neutral";
+type BearishStrength = "Strong Sell" | "Moderate Sell" | "Weak Sell" | "Neutral";
 
 interface StockCardProps {
   symbol: string;
@@ -16,10 +19,20 @@ interface StockCardProps {
   percentChange: number;
   volume: number;
   avgVolume: number;
-  bullishStrength: BullishStrength;
-  bullishScore: number;
+  bullishStrength?: BullishStrength;
+  bullishScore?: number;
+  bearishStrength?: BearishStrength;
+  bearishScore?: number;
   earningsDate?: string;
   expectedBeat?: boolean;
+  optionsData?: {
+    callVolume: number;
+    putVolume: number;
+    callPutRatio: number;
+    unusualActivity: boolean;
+    volumeVsAvg: number;
+    dominantSentiment: "Bullish Calls" | "Bearish Puts" | "Neutral";
+  };
   onViewDetails?: () => void;
 }
 
@@ -33,8 +46,11 @@ export default function StockCard({
   avgVolume,
   bullishStrength,
   bullishScore,
+  bearishStrength,
+  bearishScore,
   earningsDate,
   expectedBeat,
+  optionsData,
   onViewDetails
 }: StockCardProps) {
   const [isWatchlisted, setIsWatchlisted] = useState(false);
@@ -51,7 +67,12 @@ export default function StockCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <h3 className="text-xl font-bold tracking-tight">{symbol}</h3>
-            <BullishStrengthBadge strength={bullishStrength} score={bullishScore} />
+            {bullishStrength && bullishScore !== undefined && (
+              <BullishStrengthBadge strength={bullishStrength} score={bullishScore} />
+            )}
+            {bearishStrength && bearishScore !== undefined && (
+              <BearishStrengthBadge strength={bearishStrength} score={bearishScore} />
+            )}
           </div>
           <div className="text-sm text-muted-foreground truncate">{companyName}</div>
           {earningsDate && (
@@ -102,13 +123,19 @@ export default function StockCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 mb-3">
+      <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
         <VolumeAlert 
           currentVolume={volume}
           averageVolume={avgVolume}
           percentChange={volumeChange}
           compact
         />
+        {optionsData && (
+          <OptionsVolumeIndicator 
+            {...optionsData}
+            compact
+          />
+        )}
       </div>
 
       <div className="flex gap-2">

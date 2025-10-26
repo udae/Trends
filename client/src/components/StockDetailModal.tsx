@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import StockChart from "./StockChart";
 import VolumeAlert from "./VolumeAlert";
+import OptionsVolumeIndicator from "./OptionsVolumeIndicator";
 import EarningsEstimate from "./EarningsEstimate";
 import ResistanceLevel from "./ResistanceLevel";
 import PricePrediction from "./PricePrediction";
@@ -106,6 +107,15 @@ export default function StockDetailModal({
               currentVolume={15420000}
               averageVolume={8500000}
               percentChange={81.4}
+            />
+
+            <OptionsVolumeIndicator 
+              callVolume={45000}
+              putVolume={25000}
+              callPutRatio={1.8}
+              unusualActivity={true}
+              volumeVsAvg={85.4}
+              dominantSentiment="Bullish Calls"
             />
             
             <EarningsEstimate 
